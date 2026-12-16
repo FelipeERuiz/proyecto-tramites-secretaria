@@ -15,4 +15,5 @@ urlpatterns = [
      path('funcionarios/<int:pk>/reactivar/',  ReactivarFuncionarioView.as_view(), name='reactivar_funcionario'),
      path('ciudadanos/', ListaCiudadanosView.as_view(), name='lista_ciudadanos'),
      path('funcionarios/<int:pk>/tipos/', AsignarTiposFuncionarioView.as_view(), name='asignar_tipos_funcionario'),
+     path('recuperar-sesion/', RecuperarSesionView.as_view(), name='recuperar_sesion'),
 ]

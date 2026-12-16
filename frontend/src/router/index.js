@@ -9,6 +9,12 @@ const routes = [
     meta: { requiresAuth: false },
   },
   {
+  path: "/recuperar-sesion",
+  name: "RecuperarSesion",
+  component: () => import("../views/RecuperarSesionView.vue"),
+  meta: { requiresAuth: false },
+  },
+  {
     path: "/",
     redirect: () => {
       const auth = useAuthStore();

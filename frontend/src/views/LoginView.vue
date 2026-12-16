@@ -59,6 +59,16 @@
               Ingresar
             </v-btn>
           </v-card-text>
+          <v-card-actions class="justify-center">
+            <v-btn
+              variant="text"
+              size="small"
+              color="primary"
+              @click="$router.push({ name: 'RecuperarSesion' })"
+            >
+              ¿Olvidaste tu contraseña?
+            </v-btn>
+          </v-card-actions>
         </v-card>
       </v-col>
     </v-row>

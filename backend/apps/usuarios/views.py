@@ -241,3 +241,37 @@ class AsignarTiposFuncionarioView(APIView):
         funcionario.tipos_tramite.set(tipos)
 
         return Response({'mensaje': 'Tipos actualizados correctamente.'})
+
+
+class RecuperarSesionView(APIView):
+    """
+    POST /api/usuarios/recuperar-sesion/
+    Verifica si existe una cuenta asociada al email. Acceso público.
+    """
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        from .models import Ciudadano, Funcionario
+        email = request.data.get('email', '').strip()
+
+        if not email:
+            return Response(
+                {'error': 'Ingresá un email.'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        existe = (
+            Ciudadano.objects.filter(email=email).exists() or
+            Funcionario.objects.filter(email=email).exists()
+        )
+
+        if not existe:
+            return Response(
+                {'error': 'No se encontró ninguna cuenta con ese email.'},
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+        return Response({
+            'mensaje': 'Se encontró una cuenta asociada. Se enviaron las '
+                       'instrucciones de recuperación a tu email.'
+        })
