@@ -292,8 +292,6 @@ const estadosDisponibles = computed(() => {
   const todos = [
     { title: 'Pendiente',  value: 'pendiente' },
     { title: 'En proceso', value: 'en_proceso' },
-    { title: 'Finalizado', value: 'finalizado' },
-    { title: 'Cancelado',  value: 'cancelado' },
   ]
   return todos.filter(e => e.value !== actual)
 })

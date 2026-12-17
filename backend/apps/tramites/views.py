@@ -44,14 +44,15 @@ class TramiteListCreateView(APIView):
         if user.rol == 'ciudadano':
             tramites = Tramite.objects.filter(ciudadano=user.ciudadano)
         elif user.rol == 'funcionario':
-        # El funcionario solo ve trámites de sus tipos asignados
-            tipos_ids = user.funcionario.tipos_tramite.values_list('id', flat=True)
+            # El funcionario solo ve trámites de sus tipos asignados
+            tipos_ids = user.funcionario.tipos_tramite.values_list(
+                'id', flat=True)
             asignados_only = request.query_params.get('asignados', None)
             if asignados_only:
                 tramites = Tramite.objects.filter(
-                funcionario_asignado=user.funcionario,
-                tipo_id__in=tipos_ids
-            )
+                    funcionario_asignado=user.funcionario,
+                    tipo_id__in=tipos_ids
+                )
             else:
                 tramites = Tramite.objects.filter(tipo_id__in=tipos_ids)
         else:
@@ -120,19 +121,16 @@ class CambiarEstadoView(APIView):
 
         tramite = get_object_or_404(Tramite, pk=pk)
         serializer = CambiarEstadoSerializer(data=request.data)
-        motivo = motivo,
-            
-
 
         if serializer.is_valid():
             nuevo_estado = serializer.validated_data['tipo_estado']
-            motivo       = serializer.validated_data.get('motivo', '')
+            motivo = serializer.validated_data.get('motivo', '')
 
             Estado.objects.create(
-                tramite     = tramite,
-                funcionario = request.user.funcionario,
-                tipo_estado = nuevo_estado,
-                motivo      = motivo,
+                tramite=tramite,
+                funcionario=request.user.funcionario,
+                tipo_estado=nuevo_estado,
+                motivo=motivo,
             )
 
             tramite.estado_actual = nuevo_estado
@@ -166,10 +164,10 @@ class AsignarTramiteView(APIView):
             if tramite.estado_actual == 'pendiente':
                 tramite.estado_actual = 'en_proceso'
                 Estado.objects.create(
-                    tramite     = tramite,
-                    funcionario = request.user.funcionario,
-                    tipo_estado = 'en_proceso',
-                    motivo      = f'Trámite asignado a {funcionario.nombre} {funcionario.apellido}',
+                    tramite=tramite,
+                    funcionario=request.user.funcionario,
+                    tipo_estado='en_proceso',
+                    motivo=f'Trámite asignado a {funcionario.nombre} {funcionario.apellido}',
                 )
             tramite.save()
 
@@ -195,19 +193,19 @@ class DevolucionView(APIView):
             motivo = serializer.validated_data['motivo']
 
             Estado.objects.create(
-                tramite     = tramite,
-                funcionario = request.user.funcionario,
-                tipo_estado = 'devuelto',
-                motivo      = motivo,
+                tramite=tramite,
+                funcionario=request.user.funcionario,
+                tipo_estado='devuelto',
+                motivo=motivo,
             )
 
             tramite.estado_actual = 'devuelto'
             tramite.save()
 
             Comentario.objects.create(
-                tramite     = tramite,
-                funcionario = request.user.funcionario,
-                texto       = f'[DEVOLUCIÓN] {motivo}',
+                tramite=tramite,
+                funcionario=request.user.funcionario,
+                texto=f'[DEVOLUCIÓN] {motivo}',
             )
 
             return Response(TramiteDetalleSerializer(tramite).data)
@@ -230,13 +228,13 @@ class ComentarioView(APIView):
 
         if serializer.is_valid():
             texto = serializer.validated_data['texto']
-            user  = request.user
+            user = request.user
 
             comentario = Comentario.objects.create(
-                tramite     = tramite,
-                funcionario = user.funcionario if user.rol == 'funcionario' else None,
-                ciudadano   = user.ciudadano   if user.rol == 'ciudadano'   else None,
-                texto       = texto,
+                tramite=tramite,
+                funcionario=user.funcionario if user.rol == 'funcionario' else None,
+                ciudadano=user.ciudadano if user.rol == 'ciudadano' else None,
+                texto=texto,
             )
 
             return Response(
@@ -274,22 +272,22 @@ class ResolucionView(APIView):
 
         if serializer.is_valid():
             descripcion = serializer.validated_data['descripcion']
-            finalizar   = serializer.validated_data['finalizar']
+            finalizar = serializer.validated_data['finalizar']
 
             # Crear la resolución
             resolucion = Resolucion.objects.create(
-                tramite     = tramite,
-                funcionario = request.user.funcionario,
-                descripcion = descripcion,
+                tramite=tramite,
+                funcionario=request.user.funcionario,
+                descripcion=descripcion,
             )
 
             # Si el funcionario elige finalizar el trámite junto con la resolución
             if finalizar:
                 Estado.objects.create(
-                    tramite     = tramite,
-                    funcionario = request.user.funcionario,
-                    tipo_estado = 'finalizado',
-                    motivo      = f'Trámite finalizado con resolución #{resolucion.pk}',
+                    tramite=tramite,
+                    funcionario=request.user.funcionario,
+                    tipo_estado='finalizado',
+                    motivo=f'Trámite finalizado con resolución #{resolucion.pk}',
                 )
                 tramite.estado_actual = 'finalizado'
                 tramite.fecha_fin = timezone.now().date()
@@ -345,9 +343,9 @@ class ReclamoView(APIView):
             motivo = serializer.validated_data['motivo']
 
             Comentario.objects.create(
-                tramite   = tramite,
-                ciudadano = request.user.ciudadano,
-                texto     = f'[RECLAMO] {motivo}',
+                tramite=tramite,
+                ciudadano=request.user.ciudadano,
+                texto=f'[RECLAMO] {motivo}',
             )
 
             return Response(
@@ -391,9 +389,9 @@ class ReplicaView(APIView):
             motivo = serializer.validated_data['motivo']
 
             Comentario.objects.create(
-                tramite   = tramite,
-                ciudadano = request.user.ciudadano,
-                texto     = f'[RÉPLICA] {motivo}',
+                tramite=tramite,
+                ciudadano=request.user.ciudadano,
+                texto=f'[RÉPLICA] {motivo}',
             )
 
             return Response(
@@ -402,6 +400,7 @@ class ReplicaView(APIView):
             )
 
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
 
 class EstadisticasView(APIView):
     """
@@ -463,52 +462,132 @@ class EstadisticasView(APIView):
             'por_tipo': por_tipo,
         })
 
+
 class AdjuntoView(APIView):
-        """
-        GET  /api/tramites/<id>/adjuntos/     → lista adjuntos del trámite
-        POST /api/tramites/<id>/adjuntos/     → subir nuevo adjunto (multipart/form-data)
-        """
-        permission_classes = [IsAuthenticated]
+    """
+    GET  /api/tramites/<id>/adjuntos/     → lista adjuntos del trámite
+    POST /api/tramites/<id>/adjuntos/     → subir nuevo adjunto (multipart/form-data)
+    """
+    permission_classes = [IsAuthenticated]
 
-        def get(self, request, pk):
-            tramite = get_object_or_404(Tramite, pk=pk)
-            adjuntos = tramite.adjuntos.all()
-            serializer = AdjuntoSerializer(adjuntos, many=True)
-            return Response(serializer.data)
+    def get(self, request, pk):
+        tramite = get_object_or_404(Tramite, pk=pk)
+        adjuntos = tramite.adjuntos.all()
+        serializer = AdjuntoSerializer(adjuntos, many=True)
+        return Response(serializer.data)
 
-        def post(self, request, pk):
-            tramite = get_object_or_404(Tramite, pk=pk)
+    def post(self, request, pk):
+        tramite = get_object_or_404(Tramite, pk=pk)
 
-            archivo = request.FILES.get('archivo')
-            if not archivo:
-                return Response(
-                    {'error': 'No se recibió ningún archivo.'},
-                    status=status.HTTP_400_BAD_REQUEST
-                )
-
-            # Validar tipo de archivo
-            extensiones_validas = ['pdf', 'jpg', 'jpeg', 'png', 'doc', 'docx']
-            extension = archivo.name.split('.')[-1].lower()
-            if extension not in extensiones_validas:
-                return Response(
-                    {'error': f'Tipo de archivo no permitido. Se aceptan: {", ".join(extensiones_validas)}'},
-                    status=status.HTTP_400_BAD_REQUEST
-                )
-
-            # Validar tamaño (5MB)
-            if archivo.size > 5 * 1024 * 1024:
-                return Response(
-                    {'error': 'El archivo supera el tamaño máximo de 5MB.'},
-                    status=status.HTTP_400_BAD_REQUEST
-                )
-
-            adjunto = Adjunto.objects.create(
-                tramite=tramite,
-                archivo=archivo,
-                nombre_archivo=archivo.name,
-            )
-
+        archivo = request.FILES.get('archivo')
+        if not archivo:
             return Response(
-                AdjuntoSerializer(adjunto).data,
-                status=status.HTTP_201_CREATED
+                {'error': 'No se recibió ningún archivo.'},
+                status=status.HTTP_400_BAD_REQUEST
             )
+
+        # Validar tipo de archivo
+        extensiones_validas = ['pdf', 'jpg', 'jpeg', 'png', 'doc', 'docx']
+        extension = archivo.name.split('.')[-1].lower()
+        if extension not in extensiones_validas:
+            return Response(
+                {'error': f'Tipo de archivo no permitido. Se aceptan: {", ".join(extensiones_validas)}'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        # Validar tamaño (5MB)
+        if archivo.size > 5 * 1024 * 1024:
+            return Response(
+                {'error': 'El archivo supera el tamaño máximo de 5MB.'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        adjunto = Adjunto.objects.create(
+            tramite=tramite,
+            archivo=archivo,
+            nombre_archivo=archivo.name,
+        )
+
+        return Response(
+            AdjuntoSerializer(adjunto).data,
+            status=status.HTTP_201_CREATED
+        )
+
+
+class TipoTramiteAdminView(APIView):
+    """
+    CU16 - Gestionar tipos y categorías de trámite.
+    GET  /api/tramites/tipos/admin/   -> lista todos (incluye inactivos)
+    POST /api/tramites/tipos/admin/   -> crear tipo
+    Solo administrador.
+    """
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        if request.user.rol != 'administrador':
+            return Response({'error': 'Solo el administrador puede gestionar tipos.'},
+                            status=status.HTTP_403_FORBIDDEN)
+        tipos = TipoTramite.objects.all().order_by('nombre')
+        data = [{'id': t.id, 'nombre': t.nombre,
+                 'descripcion': t.descripcion, 'activo': t.activo} for t in tipos]
+        return Response(data)
+
+    def post(self, request):
+        if request.user.rol != 'administrador':
+            return Response({'error': 'Solo el administrador puede crear tipos.'},
+                            status=status.HTTP_403_FORBIDDEN)
+        nombre = (request.data.get('nombre') or '').strip()
+        descripcion = (request.data.get('descripcion') or '').strip()
+        if not nombre:
+            return Response({'error': 'El nombre es obligatorio.'},
+                            status=status.HTTP_400_BAD_REQUEST)
+        if TipoTramite.objects.filter(nombre__iexact=nombre).exists():
+            return Response({'error': 'Ya existe un tipo con ese nombre.'},
+                            status=status.HTTP_400_BAD_REQUEST)
+        tipo = TipoTramite.objects.create(
+            nombre=nombre, descripcion=descripcion)
+        return Response({'id': tipo.id, 'nombre': tipo.nombre,
+                         'descripcion': tipo.descripcion, 'activo': tipo.activo},
+                        status=status.HTTP_201_CREATED)
+
+
+class TipoTramiteEditarView(APIView):
+    """
+    PUT /api/tramites/tipos/admin/<id>/ -> editar nombre/descripción. Solo admin.
+    """
+    permission_classes = [IsAuthenticated]
+
+    def put(self, request, pk):
+        if request.user.rol != 'administrador':
+            return Response({'error': 'Solo el administrador puede editar tipos.'},
+                            status=status.HTTP_403_FORBIDDEN)
+        tipo = get_object_or_404(TipoTramite, pk=pk)
+        nombre = (request.data.get('nombre') or tipo.nombre).strip()
+        descripcion = request.data.get('descripcion', tipo.descripcion)
+        if not nombre:
+            return Response({'error': 'El nombre es obligatorio.'},
+                            status=status.HTTP_400_BAD_REQUEST)
+        if TipoTramite.objects.filter(nombre__iexact=nombre).exclude(pk=pk).exists():
+            return Response({'error': 'Ya existe otro tipo con ese nombre.'},
+                            status=status.HTTP_400_BAD_REQUEST)
+        tipo.nombre = nombre
+        tipo.descripcion = descripcion
+        tipo.save()
+        return Response({'id': tipo.id, 'nombre': tipo.nombre,
+                         'descripcion': tipo.descripcion, 'activo': tipo.activo})
+
+
+class TipoTramiteToggleView(APIView):
+    """
+    POST /api/tramites/tipos/admin/<id>/toggle/ -> activar/desactivar. Solo admin.
+    """
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, pk):
+        if request.user.rol != 'administrador':
+            return Response({'error': 'Solo el administrador puede cambiar el estado.'},
+                            status=status.HTTP_403_FORBIDDEN)
+        tipo = get_object_or_404(TipoTramite, pk=pk)
+        tipo.activo = not tipo.activo
+        tipo.save()
+        return Response({'id': tipo.id, 'activo': tipo.activo})

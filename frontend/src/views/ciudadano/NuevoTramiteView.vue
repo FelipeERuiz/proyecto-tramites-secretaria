@@ -177,7 +177,7 @@ const registrarTramite = async () => {
       }
     }
 
-    notify('Trámite registrado exitosamente')
+    if (typeof notify === 'function') notify('Trámite registrado exitosamente')
     router.push({ name: 'Dashboard' })
   } catch (err) {
     errorGeneral.value = err.response?.data?.error || 'Error al registrar el trámite.'
